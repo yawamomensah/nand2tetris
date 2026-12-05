@@ -183,14 +183,6 @@ For methods, a hidden `this` entry is inserted into the subroutine table before 
 
 **`emit_push` / `emit_pop`** centralise the kind-to-segment mapping: `T_STATIC` → `static`, `T_FIELD` → `this`, `T_ARG` → `argument`, `T_VAR` → `local`.
 
-### Code Review
-
-The compiler implementation was reviewed by CodeRabbit:
-- **Complexity rating: 4 (Complex)**
-- Estimated review effort: ~50 minutes
-- Issues found: targeted mechanical findings, no architectural concerns raised
-
----
 
 ## Repository Structure
 
