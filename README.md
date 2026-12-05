@@ -122,14 +122,6 @@ Implements a complete runtime environment for function calls — the mechanism t
 
 Fail fast throughout. Unrecognised commands, malformed input, invalid segment indices, integer overflow, truncated lines — all caught at the earliest possible point with meaningful `stderr` messages and non-zero exit codes.
 
-### Code Review
-
-Both VM translator implementations were reviewed by CodeRabbit:
-- **Complexity rating: 4 (Complex)**
-- Estimated review effort: ~50 minutes per implementation
-- Issues found: targeted mechanical findings, no architectural concerns raised
-
----
 
 ## Jack Compiler — C Implementation
 
