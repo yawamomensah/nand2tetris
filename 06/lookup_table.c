@@ -50,10 +50,12 @@ const Mapping DestTable[] = {
 	{"M", 1},
 	{"D", 2},
 	{"MD", 3},
+	{"DM", 3},
 	{"A", 4},
 	{"AM", 5},
 	{"AD", 6},
 	{"AMD", 7},
+	{"ADM", 7},
 };
 
  const size_t JUMP_TABLE_SIZE = sizeof(JumpTable) / sizeof(JumpTable[0]);
