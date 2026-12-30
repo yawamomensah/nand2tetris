@@ -36,7 +36,8 @@ for project in 4 6 7 8; do
   project_dirs["$project"]="$project_dir"
 done
 
-work_dir=$(mktemp -d)
+# No dots in this path: the supplied assembler cuts the file name at the first one.
+work_dir=$(mktemp -d "${TMPDIR:-/tmp}/n2t-XXXXXX")
 trap 'rm -rf "$work_dir"' EXIT
 
 mkdir -p "$work_dir/bin"
@@ -67,8 +68,11 @@ for program in add/Add max/MaxL rect/RectL pong/PongL max/Max rect/Rect pong/Pon
   cp "${project_dirs[6]}/$program.asm" "$test_dir/"
   printf 'Assembler test: %s\n' "$name"
 
-  sh "$tools_dir/Assembler.sh" "$test_dir/$name.asm"
-  mv "$test_dir/$name.hack" "$test_dir/$name.expected"
+  # Older supplied tools reject DM and ADM, so the reference gets a copy
+  # spelled MD and AMD (same bits). Our assembler gets the original file.
+  sed 's/ADM=/AMD=/g; s/DM=/MD=/g' "$test_dir/$name.asm" > "$test_dir/reference.asm"
+  sh "$tools_dir/Assembler.sh" "$test_dir/reference.asm"
+  mv "$test_dir/reference.hack" "$test_dir/$name.expected"
 
   "$work_dir/bin/assembler" "$test_dir/$name.asm"
 
