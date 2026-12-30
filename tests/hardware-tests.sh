@@ -63,7 +63,47 @@ for project in 1 2; do
   copy_test_files "${project_dirs[$project]}"
 done
 
-for test_file in "$hardware_dir"/*.tst; do
-  printf 'Hardware test: %s\n' "$(basename "$test_file")"
-  sh "$tools_dir/HardwareSimulator.sh" "$test_file"
+run_tests() {
+  local dir=$1
+  local test_file
+  for test_file in "$dir"/*.tst; do
+    printf 'Hardware test: %s\n' "$(basename "$test_file")"
+    sh "$tools_dir/HardwareSimulator.sh" "$test_file"
+  done
+}
+
+run_tests "$hardware_dir"
+
+# Run a chip in its own directory. Parts not copied there use the
+# simulator's built-in chips, which keeps the large RAM tests fast.
+run_chip_test() {
+  local chapter=$1 fixture_dir=$2 name=$3
+  shift 3
+  local dir="$work_dir/$name"
+  mkdir -p "$dir"
+  local hdl
+  for hdl in "$@"; do
+    cp "$repo_root/$chapter/$hdl.hdl" "$dir/"
+  done
+  cp "$fixture_dir/$name.tst" "$fixture_dir/$name.cmp" "$dir/"
+  find "$fixture_dir" -maxdepth 1 -name '*.hack' -exec cp {} "$dir/" \;
+  run_tests "$dir"
+}
+
+project3_dir=$(resolve_project_dir "$projects_dir" 3)
+project5_dir=$(resolve_project_dir "$projects_dir" 5)
+
+for chip in Bit Register PC; do
+  run_chip_test 03 "$project3_dir/a" "$chip" "$chip"
+done
+run_chip_test 03 "$project3_dir/a" RAM8 RAM8
+run_chip_test 03 "$project3_dir/a" RAM64 RAM64 RAM8
+for chip in RAM512 RAM4K RAM16K; do
+  run_chip_test 03 "$project3_dir/b" "$chip" "$chip"
+done
+
+# Memory.tst is left out: it waits for someone to press keys.
+run_chip_test 05 "$project5_dir" CPU CPU
+for name in ComputerAdd ComputerMax ComputerRect; do
+  run_chip_test 05 "$project5_dir" "$name" Computer CPU Memory
 done
