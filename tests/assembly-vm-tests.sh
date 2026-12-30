@@ -28,7 +28,7 @@ if [[ ! -f "$tools_dir/Assembler.sh" || ! -f "$tools_dir/CPUEmulator.sh" || ! -f
 fi
 
 declare -A project_dirs
-for project in 4 7 8; do
+for project in 4 6 7 8; do
   project_dir=$(resolve_project_dir "$projects_dir" "$project") || {
     printf 'Set N2T_PROJECTS_DIR to the official projects checkout.\n' >&2
     exit 2
@@ -57,6 +57,26 @@ cp "${project_dirs[4]}/mult/Mult.tst" "${project_dirs[4]}/mult/Mult.cmp" \
 sed 's/load Mult\.asm,/load Mult.hack,/' \
   "$assembler_test_dir/Mult.tst" > "$assembler_test_dir/Mult.generated.tst"
 sh "$tools_dir/CPUEmulator.sh" "$assembler_test_dir/Mult.generated.tst"
+
+# Chapter 6: compare our .hack output with the supplied assembler's.
+# Simplest programs first, without symbols and then with them.
+for program in add/Add max/MaxL rect/RectL pong/PongL max/Max rect/Rect pong/Pong; do
+  name=$(basename "$program")
+  test_dir="$work_dir/project06/$name"
+  mkdir -p "$test_dir"
+  cp "${project_dirs[6]}/$program.asm" "$test_dir/"
+  printf 'Assembler test: %s\n' "$name"
+
+  sh "$tools_dir/Assembler.sh" "$test_dir/$name.asm"
+  mv "$test_dir/$name.hack" "$test_dir/$name.expected"
+
+  "$work_dir/bin/assembler" "$test_dir/$name.asm"
+
+  # diff sets the exit status and prints the lines that differ. Line endings
+  # and the final newline are ignored.
+  diff <(printf '%s\n' "$(tr -d '\r' < "$test_dir/$name.expected")") \
+       <(printf '%s\n' "$(tr -d '\r' < "$test_dir/$name.hack")")
+done
 
 run_cpu_test() {
   local test_dir=$1
