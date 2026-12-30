@@ -48,3 +48,6 @@ jobs:
 
       - name: Test Jack parser and compiler
         run: tests/jack-projects.sh
+
+      - name: Test Jack code generation
+        run: bash tests/codegen-tests.sh
