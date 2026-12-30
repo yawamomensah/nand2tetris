@@ -62,7 +62,11 @@ while read -r input bits; do
   rm -f "$dir/test.out"
   {
     printf 'load,\noutput-file test.out;\nset RAM[8000] %s,\n' "$input"
-    printf 'repeat 1000000 { vmstep; }\n'
+    # Fill the outputs with a marker, so a program that never ran cannot pass.
+    for ((address = 8001; address <= 8016; address++)); do
+      printf 'set RAM[%d] 7,\n' "$address"
+    done
+    printf 'repeat 10000000 { vmstep; }\n'
     emit_outputs 8001 8016
   } > "$dir/test.tst"
   run_script "$dir"
@@ -82,8 +86,8 @@ screen_script() {
     case $word in
       run) printf 'repeat %s { vmstep; }\n' "$a" ;;
       key)
-        printf 'set RAM[24576] %s,\nrepeat 150000 { vmstep; }\n' "$a"
-        printf 'set RAM[24576] 0,\nrepeat 150000 { vmstep; }\n'
+        printf 'set RAM[24576] %s,\nrepeat 1000000 { vmstep; }\n' "$a"
+        printf 'set RAM[24576] 0,\nrepeat 1000000 { vmstep; }\n'
         ;;
     esac
   done < <(tr -d '\r' < "$1")

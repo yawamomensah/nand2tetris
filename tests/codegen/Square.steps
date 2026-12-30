@@ -1,0 +1,10 @@
+# Grow twice, then move right and down until the walls stop the square.
+run 10000000
+key 88
+key 88
+key 132
+run 10000000
+key 133
+run 10000000
+key 81
+run 1000000

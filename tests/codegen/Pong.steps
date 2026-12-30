@@ -1,0 +1,2 @@
+# No input: the game ends by itself.
+run 30000000
