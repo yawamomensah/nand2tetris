@@ -1,0 +1,11 @@
+# 3 numbers: 1, 2, 2. The average 5/3 must truncate to 1.
+run 1000000
+key 51
+key 128
+key 49
+key 128
+key 50
+key 128
+key 50
+key 128
+run 500000
