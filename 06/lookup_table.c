@@ -66,7 +66,7 @@ const Mapping DestTable[] = {
 uint16_t search_lookup_table(const Mapping* array, size_t size, const char* string) {
 	int i;
 
-	for (i = 0; i < size; i++) {
+	for (i = 0;(size_t) i < size; i++) {
 		if (strcmp(array[i].mnemonic, string) == 0)
 			return array[i].value;
 	}
