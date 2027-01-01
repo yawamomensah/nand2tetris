@@ -37,11 +37,11 @@ trap 'rm -rf "$work_dir"' EXIT
 
 mkdir -p "$work_dir/bin"
 
-cc -std=c11 -Wall -Wextra -Wpedantic "$repo_root"/09/*.c -o "$work_dir/bin/jack-parser"
-cc -std=c11 -Wall -Wextra -Wpedantic -I"$repo_root/09" \
+cc -std=c11 -Wall -Werror -Wextra -pedantic "$repo_root"/09/*.c -o "$work_dir/bin/jack-parser"
+cc -std=c11 -Wall -Werror -Wextra -pedantic -I"$repo_root/09" \
   "$repo_root/09/tokenizer.c" "$repo_root/tests/tokenizer_xml.c" \
   -o "$work_dir/bin/jack-tokenizer"
-cc -std=c11 -Wall -Wextra -Wpedantic "$repo_root"/10/*.c -o "$work_dir/bin/jack-compiler"
+cc -std=c11 -Wall -Werror -Wextra -pedantic "$repo_root"/10/*.c -o "$work_dir/bin/jack-compiler"
 
 compare_files() {
   sh "$tools_dir/TextComparer.sh" "$1" "$2"
