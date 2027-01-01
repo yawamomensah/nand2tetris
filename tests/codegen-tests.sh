@@ -20,7 +20,7 @@ fi
 work_dir=$(mktemp -d "${TMPDIR:-/tmp}/n2t-XXXXXX")
 trap 'rm -rf "$work_dir"' EXIT
 
-cc -std=gnu11 "$repo_root"/10/*.c -o "$work_dir/jack-compiler"
+cc -std=gnu11 -Wall -Werror -Wextra -pedantic "$repo_root"/10/*.c -o "$work_dir/jack-compiler"
 
 # build <program> <yours|reference> <dir>
 build() {
