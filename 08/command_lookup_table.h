@@ -70,7 +70,7 @@ static const CommandEntry CommandTable[] = {
 
 extern size_t commandtable_size;
 
-unsigned long hash_function(char* str);;
+unsigned long hash_function(char* str);
 const CommandEntry* in_table(char* name);
 void free_lookup_table(void);
 void create_lookup_table(void);
