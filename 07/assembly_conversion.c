@@ -219,7 +219,7 @@ void write_label(FILE* out, char* function_name, char* label) {
 }
 
 //function instructions
-void write_function(FILE* out, char* function_name, int n_args) {
+void write_function(FILE* out, char* function_name) {
 	fprintf(out,
 		"(%s)\n",
 		function_name);
