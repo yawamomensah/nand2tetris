@@ -21,7 +21,7 @@ void int_to_binary(char* line, int value, FILE* output_file) {
 	fputs(line, output_file);
 }
 
-void instruction_to_bits(char* str, char* dest, char* comp, char* jump, FILE *output_file) {
+void instruction_to_bits(char* dest, char* comp, char* jump, FILE *output_file) {
 	uint16_t instruction = 0xE000;
 	uint16_t c_bits, d_bits, j_bits;
 	char binary_buffer[18];
