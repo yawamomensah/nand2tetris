@@ -41,9 +41,9 @@ work_dir=$(mktemp -d "${TMPDIR:-/tmp}/n2t-XXXXXX")
 trap 'rm -rf "$work_dir"' EXIT
 
 mkdir -p "$work_dir/bin"
-cc -std=gnu11 "$repo_root"/06/*.c -o "$work_dir/bin/assembler"
-cc -std=gnu11 "$repo_root"/07/*.c -o "$work_dir/bin/vmtranslator07"
-cc -std=gnu11 "$repo_root"/08/*.c -o "$work_dir/bin/vmtranslator08"
+cc -std=gnu11 -Wall -Werror -Wextra -pedantic "$repo_root"/06/*.c -o "$work_dir/bin/assembler"
+cc -std=gnu11 -Wall -Werror -Wextra -pedantic "$repo_root"/07/*.c -o "$work_dir/bin/vmtranslator07"
+cc -std=gnu11 -Wall -Werror -Wextra -pedantic "$repo_root"/08/*.c -o "$work_dir/bin/vmtranslator08"
 
 compare_files() {
   sh "$tools_dir/TextComparer.sh" "$1" "$2"
