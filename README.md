@@ -33,7 +33,7 @@
 - **Engineering style:** Hand-built infrastructure in C (hash tables, string utilities, zero-copy tokenizer), fail-fast error handling, strict separation between pipeline stages.
 
 <p align="center">
-  <img src="./pong.gif" width="800" alt="A scripted Pong session in the Nand2Tetris web IDE: two hits, then Game Over">
+  <img src="assets/pong.gif" width="800" alt="A scripted Pong session in the Nand2Tetris web IDE: two hits, then Game Over">
   <br>
   <sub><b>Pong, compiled by my Jack compiler, running in the Nand2Tetris web IDE's VM Emulator</b> with its built-in OS.</sub>
 </p>
