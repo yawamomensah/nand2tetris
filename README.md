@@ -2,7 +2,7 @@
 
 <p align="center">
   A complete computer stack built from scratch: <b>digital logic → CPU → assembler → VM translator → Jack compiler</b>,<br>
-  implemented in <b>HDL</b> and <b>C</b>, and verified end-to-end by automated CI.
+  implemented in <b>HDL</b> and <b>C</b>, and tested layer by layer in automated CI.
 </p>
 
 <p align="center">
@@ -28,14 +28,14 @@
 ## ⚡ 30-Second Summary
 
 - **What:** Every layer of a computer, built bottom-up. Logic gates, ALU, memory and a CPU in HDL. Assembler, VM translator and a full Jack compiler in C.
-- **Proof it works:** The compiler's output runs **Pong** on the hardware I built (below), and CI re-verifies everything on every push.
-- **Verification:** Checked against the official Nand2Tetris test suites. The framework gives me third-party, objective checks instead of self-graded tests.
+- **Proof it works:** my compiler's output plays **Pong** (below, in the web IDE's VM Emulator), and CI runs tests for every layer on each push.
+- **Verification:** checked against the course-supplied tests and tools, plus behaviour tests I added where the course has none (code generation).
 - **Engineering style:** Hand-built infrastructure in C (hash tables, string utilities, zero-copy tokenizer), fail-fast error handling, strict separation between pipeline stages.
 
 <p align="center">
-  <img src="./Pong.PNG" width="640" alt="Pong running in the Hack emulator, compiled from Jack source by my compiler">
+  <img src="./pong.gif" width="800" alt="A scripted Pong session in the Nand2Tetris web IDE: two hits, then Game Over">
   <br>
-  <sub><b>Pong running in the Hack emulator.</b> Jack source → my compiler → my VM translator → my assembler → my CPU design. All layers working together.</sub>
+  <sub><b>Pong, compiled by my Jack compiler, running in the Nand2Tetris web IDE's VM Emulator</b> with its built-in OS.</sub>
 </p>
 
 ---
@@ -69,12 +69,12 @@ flowchart LR
 | Combinational chips | Half adder, full adder, ALU, multiplexers | HDL | Hardware Simulator |
 | Sequential chips | D flip-flop, registers, RAM8 through RAM16K, PC | HDL | Hardware Simulator |
 | CPU | Complete Hack CPU with A/D registers, ALU, PC | HDL | Hardware Simulator |
-| Memory | ROM, RAM, Screen, Keyboard mapped memory | HDL | Hardware Simulator |
-| Assembler | Two-pass assembler with symbol resolution | C | CPU Emulator |
+| Memory | ROM, RAM, Screen, Keyboard mapped memory | HDL | Computer tests (`Memory.tst` is not run in CI) |
+| Assembler | Two-pass assembler with symbol resolution | C | Comparison with the supplied assembler + CPU Emulator |
 | VM Translator | Stack-based bytecode to assembly translator | C | CPU Emulator |
 | Jack Tokenizer | Lexical analyser: source text to typed token stream | C | Expected XML diff |
 | Jack Parser | Recursive descent parser with XML parse tree output | C | Expected XML diff |
-| Jack Compiler | Full code generation: Jack source to VM bytecode | C | Compile checks + VM Emulator run |
+| Jack Compiler | Full code generation: Jack source to VM bytecode | C | Behaviour tests in the VM Emulator |
 
 ---
 
@@ -94,31 +94,31 @@ flowchart LR
 | Component | What is checked |
 |---|---|
 | **HDL hardware** | Hardware Simulator runs the supplied test scripts and compares against the supplied comparison files |
-| **Assembler** | Translates `Mult.asm`, runs it in the CPU Emulator, and checks the expected result |
+| **Assembler** | Output for the seven chapter 6 programs is compared with the supplied assembler. `Mult.asm` is also assembled and run in the CPU Emulator |
 | **VM translator** | Stack arithmetic, memory access, program flow, and function-call fixtures, including multi-file directory translation. The generated assembly runs in the CPU Emulator and is compared with expected results |
 | **Tokenizer and parser** | Output for the parser fixtures is compared with the supplied expected XML files |
-| **Jack compiler** | Builds and runs on `Average`, `ComplexArrays`, `ConvertToBin`, `Pong`, `Seven`, and `Square`. Compiled `Seven` additionally runs in the VM Emulator with the course OS, and its output is checked |
+| **Jack compiler** | `ConvertToBin` is checked against hand-worked values. `ComplexArrays`, `Average`, `Pong` and `Square` are compared screen for screen with the supplied compiler's build. `Seven` has its output checked |
 
-> **Scope note:** the compiler programs are compile checks. The workflow does not claim dedicated expected-output test files for every compiler program.
+> **Scope note:** these tests cover the course programs. The full chain is not yet tested on the CPU with a program as large as `Pong`.
 
 ---
 
 ## 🚀 Quick Start
 
-The build commands below are the same ones CI uses (`tests/*.sh`), so they are known to build cleanly on `ubuntu-latest`.
+CI builds with the same strict flags (see `tests/*.sh`), so any compiler warning fails the run.
 
 ```bash
 git clone https://github.com/yawamomensah/nand2tetris && cd nand2tetris
 mkdir -p bin
 
-# Assembler and VM translators (CI uses -std=gnu11)
-cc -std=gnu11 06/*.c -o bin/assembler
-cc -std=gnu11 07/*.c -o bin/vmtranslator07     # single .vm file
-cc -std=gnu11 08/*.c -o bin/vmtranslator08     # .vm file or directory, with bootstrap
+# Assembler and VM translators
+cc -std=gnu11 -Wall -Werror -Wextra -pedantic 06/*.c -o bin/assembler
+cc -std=gnu11 -Wall -Werror -Wextra -pedantic 07/*.c -o bin/vmtranslator07   # single .vm file
+cc -std=gnu11 -Wall -Werror -Wextra -pedantic 08/*.c -o bin/vmtranslator08   # .vm file or directory, with bootstrap
 
-# Jack parser and compiler (CI uses strict warnings)
-cc -std=c11 -Wall -Wextra -Wpedantic 09/*.c -o bin/jack-parser
-cc -std=c11 -Wall -Wextra -Wpedantic 10/*.c -o bin/jack-compiler
+# Jack parser and compiler
+cc -std=c11 -Wall -Werror -Wextra -pedantic 09/*.c -o bin/jack-parser
+cc -std=c11 -Wall -Werror -Wextra -pedantic 10/*.c -o bin/jack-compiler
 ```
 
 **Run them**
@@ -144,6 +144,7 @@ export N2T_PROJECTS_DIR=/path/to/official-projects/projects
 tests/assembly-vm-tests.sh   # assembler + VM translators
 tests/hardware-tests.sh      # HDL chips
 tests/jack-projects.sh       # tokenizer, parser, compiler
+tests/codegen-tests.sh       # compiled program behaviour
 ```
 
 </details>
@@ -172,7 +173,7 @@ tests/jack-projects.sh       # tokenizer, parser, compiler
 | **Dispatch table on first character** + `bsearch` for keywords | Collapses branching in the scan loop into one cache-friendly decision |
 | **Linear search in the compiler symbol table**, scanning newest-first | Jack scopes are small, so hashing would be overhead. Variables nearest the point of use are found first |
 | **Strict stage separation** (tokenizer / parser / code writer) | Each stage has one job and a clean contract. New VM commands only touch the lookup table and code writer |
-| **Fail-fast everywhere** | Errors are caught at the earliest point with a clear `stderr` message and non-zero exit code, so bad input never corrupts generated output |
+| **Fail-fast error handling** | Errors are reported to `stderr` with a non-zero exit code. Known gap: the assembler does not yet reject programs larger than the ROM |
 
 ---
 
