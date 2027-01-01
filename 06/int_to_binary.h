@@ -8,7 +8,7 @@
 #include "lookup_table.h"
 
 
-void int_to_binary(char* line, int value, FILE* output_file);
+void int_to_binary(int value, FILE* output_file);
 void instruction_to_bits(char* str, char* dest, char* comp, char* jump, FILE *output_file);
 
 #endif
